@@ -15,7 +15,7 @@ ghostbill lee los registros que tus herramientas de IA para programar ya guardan
 ghostbill todavía no está en npm. Ejecútalo desde el código:
 
 ```bash
-git clone https://github.com/OWNER/ghostbill.git
+git clone https://github.com/htsecurity/ghostbill.git
 cd ghostbill
 pnpm install
 pnpm build

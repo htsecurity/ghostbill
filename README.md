@@ -15,7 +15,7 @@ ghostbill reads the logs your AI coding tools already keep on your machine, coun
 ghostbill is not on npm yet. Run it from source:
 
 ```bash
-git clone https://github.com/OWNER/ghostbill.git
+git clone https://github.com/htsecurity/ghostbill.git
 cd ghostbill
 pnpm install
 pnpm build

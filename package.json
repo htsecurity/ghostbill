@@ -14,6 +14,14 @@
     "ai"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/htsecurity/ghostbill.git"
+  },
+  "homepage": "https://github.com/htsecurity/ghostbill#readme",
+  "bugs": {
+    "url": "https://github.com/htsecurity/ghostbill/issues"
+  },
   "type": "module",
   "bin": {
     "ghostbill": "dist/cli.js"
