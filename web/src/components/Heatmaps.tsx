@@ -49,6 +49,8 @@ function RampLegend() {
 const CELL = 12;
 const GAP = 3;
 const WEEKS = 53;
+/** A month label needs about this many week columns of room, or the SVG edge clips it. */
+const LABEL_WEEKS = 2;
 
 interface CalendarProps {
   costs: Map<string, number>;
@@ -106,7 +108,7 @@ export function CalendarHeatmap({ costs, today, className }: CalendarProps) {
           aria-label={`${t('calendar.title')}: ${money(total, locale)}, ${integer(active, locale)} / 365`}
           onMouseLeave={hide}
         >
-          {months.map((m) => (
+          {months.filter((m) => m.week <= WEEKS - LABEL_WEEKS).map((m) => (
             <text key={`${m.week}-${m.label}`} x={left + m.week * (CELL + GAP)} y={10} fill={AXIS_TEXT} fontSize={10}>
               {m.label}
             </text>
