@@ -1,0 +1,17 @@
+# Decisions
+
+Non-obvious calls made while building ghostbill, one line each.
+
+- 2026-12-04 · Name **ghostbill**: `tokenburn` is taken by 5 GitHub repos (one is a direct competitor); `ghostbill` is free on npm with no related GitHub project. Concept: the API bill your subscription hides.
+- 2026-12-04 · Stack departs from the Next.js default: an `npx` CLI with a Node `http` server + a Vite/React SPA ships as one small package, starts instantly and keeps all data on localhost.
+- 2026-12-04 · Zero runtime dependencies: everything (zod included) is bundled by tsup; OpenCode is read with built-in `node:sqlite` (no native module, so `npx` installs never compile anything).
+- 2026-12-04 · zod validates every boundary that is not a hot loop (settings API, config file, downloaded prices). Log lines use hand-written guards (`num`, `obj`, `str`) because there are ~1.4M lines per scan.
+- 2026-12-04 · Prices come from LiteLLM's public list (matches Anthropic's official table for Opus 5.5/Fable 5.2/Sonnet 5.5/Haiku 5.5), cached 24 h, with a bundled snapshot for `--offline`.
+- 2026-12-04 · Claude Code: dedupe by `message.id:requestId` across all files (313k records → 145k requests); when duplicates differ only `output_tokens` grows, so merges keep the max per field. `usage.iterations` is never added.
+- 2026-12-04 · Claude Cowork: read the per-session `.claude/projects/*.jsonl` transcript, not `audit.jsonl` (its assistant records carry partial streaming output counts). Transcripts match the `result` totals exactly for completed sessions.
+- 2026-12-04 · Codex: count `token_usage_record` (one per response) when present; it includes compaction requests the cumulative `token_count` total leaves out (e.g. one 450k-token request). Older files fall back to `last_token_usage` deltas.
+- 2026-12-04 · OpenCode: `tokens.output` excludes reasoning; verified by reproducing a recorded OpenRouter cost to the cent. We count assistant messages (matches their cost sum exactly); `session_v2.cost` is ~0.4% higher because it includes auxiliary calls without a stored message.
+- 2026-12-04 · Billing buckets: Claude Code/Cowork → Claude plan, Codex → ChatGPT plan, OpenCode → real recorded spend (or free / plan when cost is 0). Without a detected plan a source is treated as per-token API spend.
+- 2026-12-04 · Plan detection reads only plan fields from `~/.claude.json` (never email/name) and the `plan_type` Codex writes into its session logs; `~/.codex/auth.json` is never opened.
+- 2026-12-04 · ChatGPT `plan_type: "pro"` maps to $200 although a $100 Pro tier exists; the value is editable in the dashboard.
+- 2026-12-04 · Fast mode priced at 2× standard (Anthropic's published fast rates for Opus 5.5 and Fable 5.2); web search at $10 per 1,000.
