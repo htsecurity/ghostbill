@@ -1,0 +1,72 @@
+{
+  "name": "ghostbill",
+  "version": "0.1.0",
+  "description": "See every token your AI coding tools burn, and the API bill your subscription is hiding. Local, private, animated dashboard for Claude Code, Codex, OpenCode and Claude Cowork.",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "opencode",
+    "tokens",
+    "usage",
+    "cost",
+    "llm",
+    "dashboard",
+    "ai"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ghostbill": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.es.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"node --watch src/cli.ts --no-open --port 4317\" \"vite --config web/vite.config.ts\"",
+    "build": "vite build --config web/vite.config.ts && tsup",
+    "start": "node dist/cli.js",
+    "demo": "node dist/cli.js --demo",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p web/tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "clsx": "^2.1.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "lucide-react": "^1.87.0",
+    "motion": "^14.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "tsup": "^9.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
