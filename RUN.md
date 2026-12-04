@@ -23,8 +23,6 @@ No `.env` and no API keys: ghostbill reads local log files only.
 If 4317 is taken, the CLI picks the next free port and prints it. Pick one yourself with `--port 4318`.
 Add `--no-open` to skip opening the browser, `--offline` to skip the price download, `--fresh` to re-read every log.
 
-In this workspace, `.claude/launch.json` (one folder up) has `ghostbill` on 4317 and `ghostbill-demo` on 4318.
-
 ## Test logins
 
 None. The dashboard has no accounts and only answers on 127.0.0.1.

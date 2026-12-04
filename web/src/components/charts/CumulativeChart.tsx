@@ -50,7 +50,7 @@ export function CumulativeChart({ rows, hasPlan }: CumulativeChartProps) {
               axisLine={{ stroke: GRID }}
               minTickGap={32}
             />
-            <YAxis tickFormatter={(v: number) => moneyShort(v, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={false} width={56} />
+            <YAxis tickFormatter={(v: number) => moneyShort(v, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={false} width="auto" />
             <Tooltip content={renderTooltip} cursor={{ stroke: AXIS_TEXT, strokeDasharray: '3 3' }} />
             <Area
               type="monotone"

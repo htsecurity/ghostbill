@@ -72,7 +72,7 @@ Needs Node 22.13 or newer.
 - Everything runs on your machine. The server listens on 127.0.0.1 only and refuses any request whose `Host` or `Origin` is not localhost, which blocks DNS-rebinding and cross-site requests.
 - The only network request is the public LiteLLM price list. `--offline` skips it.
 - ghostbill never opens `~/.codex/auth.json` or any other credential file. From `~/.claude.json` it reads plan fields only; your email address is never read into the report.
-- No prompts, replies or code are shown or stored: only token counts, model names, project paths and timestamps.
+- No prompts, replies or code are shown or stored: only token counts, model names, session ids, project paths and timestamps.
 - Files it writes: a scan cache and the price list in `~/.cache/ghostbill/`, and your plan settings in `~/.config/ghostbill/config.json` (`%LOCALAPPDATA%` and `%APPDATA%` on Windows; override with `GHOSTBILL_CACHE_DIR` and `GHOSTBILL_CONFIG_DIR`).
 
 ## Command line

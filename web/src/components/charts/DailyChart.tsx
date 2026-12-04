@@ -56,7 +56,7 @@ export function DailyChart({ rows, sources, className }: DailyChartProps) {
             <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barCategoryGap="18%">
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="d" tickFormatter={(d: string) => dayShort(d, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={28} />
-              <YAxis tickFormatter={(v: number) => moneyShort(v, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={false} width={52} />
+              <YAxis tickFormatter={(v: number) => moneyShort(v, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={false} width="auto" />
               <Tooltip content={renderTooltip} cursor={{ fill: HOVER_FILL }} />
               <BarStack stackId="cost" radius={[4, 4, 0, 0]}>
                 {used.map((s) => (

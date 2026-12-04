@@ -72,7 +72,7 @@ El «precio de API» es una estimación de lo que costarían esos mismos tokens 
 - Todo se ejecuta en tu equipo. El servidor solo escucha en 127.0.0.1 y rechaza cualquier petición cuyo `Host` u `Origin` no sea localhost, lo que bloquea ataques de DNS rebinding y peticiones desde otras webs.
 - La única petición de red es la lista pública de precios de LiteLLM. `--offline` la evita.
 - ghostbill nunca abre `~/.codex/auth.json` ni ningún otro archivo de credenciales. De `~/.claude.json` solo lee los campos del plan; tu email nunca entra en el informe.
-- No se muestran ni se guardan prompts, respuestas ni código: solo recuentos de tokens, nombres de modelo, rutas de proyecto y fechas.
+- No se muestran ni se guardan prompts, respuestas ni código: solo recuentos de tokens, nombres de modelo, ids de sesión, rutas de proyecto y fechas.
 - Archivos que escribe: una caché del escaneo y la lista de precios en `~/.cache/ghostbill/`, y tus ajustes de plan en `~/.config/ghostbill/config.json` (`%LOCALAPPDATA%` y `%APPDATA%` en Windows; puedes cambiarlos con `GHOSTBILL_CACHE_DIR` y `GHOSTBILL_CONFIG_DIR`).
 
 ## Línea de comandos
