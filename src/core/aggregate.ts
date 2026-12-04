@@ -66,12 +66,12 @@ export function buildReport({ events, sources, plans, pricing, home, demo, now }
       projectIndex.set(label, p);
     }
     const billing: Billing = e.billing ?? (sourcePlan(e.source) !== null ? 'plan' : 'api');
-    const { cost, noCacheCost, priced } = priceEvent(e, pricing.table);
+    const { cost, noCacheCost, parts, priced } = priceEvent(e, pricing.table);
     const tokens = totalTokens(e);
     const real = e.recordedCost ?? 0;
 
     const factKey = `${day}|${e.source}|${e.model}|${p}|${billing}`;
-    const fact = facts.get(factKey) ?? { d: day, s: e.source, m: e.model, p, b: billing, n: 0, i: 0, o: 0, cr: 0, cw: 0, r: 0, c: 0, nc: 0, real: 0 };
+    const fact = facts.get(factKey) ?? { d: day, s: e.source, m: e.model, p, b: billing, n: 0, i: 0, o: 0, cr: 0, cw: 0, r: 0, c: 0, nc: 0, real: 0, k: [0, 0, 0, 0] };
     facts.set(factKey, {
       ...fact,
       n: fact.n + 1,
@@ -83,6 +83,7 @@ export function buildReport({ events, sources, plans, pricing, home, demo, now }
       c: fact.c + cost,
       nc: fact.nc + noCacheCost,
       real: fact.real + real,
+      k: [fact.k[0] + parts[0], fact.k[1] + parts[1], fact.k[2] + parts[2], fact.k[3] + parts[3]],
     });
 
     const hourKey = `${day}|${hour}|${e.source}`;

@@ -11,6 +11,8 @@ export default defineConfig({
   build: {
     outDir: fileURLToPath(new URL('../dist/web', import.meta.url)),
     emptyOutDir: true,
+    // One local page: a single bundle loads faster from localhost than a split one.
+    chunkSizeWarningLimit: 900,
   },
   server: {
     port: 5173,

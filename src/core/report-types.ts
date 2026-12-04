@@ -55,6 +55,8 @@ export interface Fact {
   nc: number;
   /** Money actually spent, as recorded by the tool. */
   real: number;
+  /** Cost split by token class: [input, output, cache reads, cache writes]. Sums to c. */
+  k: [number, number, number, number];
 }
 
 /** Hourly aggregate for the activity heatmap. */

@@ -21,11 +21,32 @@ export interface ModelPrice extends Rates {
 
 export type PriceTable = Map<string, ModelPrice>;
 
+/** Cost split by token class: input, output, cache reads, cache writes (searches go to output). */
+export type CostParts = [input: number, output: number, cacheRead: number, cacheWrite: number];
+
 export interface PricedEvent {
   cost: number;
   noCacheCost: number;
+  parts: CostParts;
   priced: boolean;
 }
+
+/** Rough relative weights per token class, used only to split a recorded cost we cannot price. */
+const SPLIT_WEIGHTS: CostParts = [1, 5, 0.1, 1.25];
+
+function splitByWeight(e: UsageEvent, total: number): CostParts {
+  const w: CostParts = [
+    e.input * SPLIT_WEIGHTS[0],
+    e.output * SPLIT_WEIGHTS[1],
+    e.cacheRead * SPLIT_WEIGHTS[2],
+    (e.cacheWrite5m + e.cacheWrite1h) * SPLIT_WEIGHTS[3],
+  ];
+  const sum = w[0] + w[1] + w[2] + w[3];
+  if (sum === 0) return [0, total, 0, 0];
+  return [(w[0] / sum) * total, (w[1] / sum) * total, (w[2] / sum) * total, (w[3] / sum) * total];
+}
+
+const ZERO: CostParts = [0, 0, 0, 0];
 
 /** Anthropic server-side web search: $10 per 1,000 searches. */
 const WEB_SEARCH_USD = 0.01;
@@ -107,21 +128,33 @@ function ratesFor(price: ModelPrice, promptTokens: number): Rates {
   return rates;
 }
 
+function scale(parts: CostParts, factor: number): CostParts {
+  return [parts[0] * factor, parts[1] * factor, parts[2] * factor, parts[3] * factor];
+}
+
 export function priceEvent(e: UsageEvent, table: PriceTable): PricedEvent {
-  if (e.recordedCost !== null && e.recordedCost > 0) {
-    return { cost: e.recordedCost, noCacheCost: e.recordedCost, priced: true };
-  }
-  if (e.billing === 'free') return { cost: 0, noCacheCost: 0, priced: true };
-
   const price = lookupPrice(e.model, table);
-  if (price === null) return { cost: 0, noCacheCost: 0, priced: false };
+  if (e.recordedCost !== null && e.recordedCost > 0) {
+    const estimate = price === null ? null : priceWith(e, price);
+    const parts = estimate !== null && estimate.cost > 0 ? scale(estimate.parts, e.recordedCost / estimate.cost) : splitByWeight(e, e.recordedCost);
+    return { cost: e.recordedCost, noCacheCost: e.recordedCost, parts, priced: true };
+  }
+  if (e.billing === 'free') return { cost: 0, noCacheCost: 0, parts: ZERO, priced: true };
+  if (price === null) return { cost: 0, noCacheCost: 0, parts: ZERO, priced: false };
+  return priceWith(e, price);
+}
 
+function priceWith(e: UsageEvent, price: ModelPrice): PricedEvent {
   const prompt = e.input + e.cacheRead + e.cacheWrite5m + e.cacheWrite1h;
   const r = ratesFor(price, prompt);
   const speed = e.fast ? FAST_MULTIPLIER : 1;
   const searches = e.webSearches * WEB_SEARCH_USD;
-  const tokens =
-    e.input * r.input + e.output * r.output + e.cacheRead * r.cacheRead + e.cacheWrite5m * r.cacheWrite5m + e.cacheWrite1h * r.cacheWrite1h;
+  const parts: CostParts = [
+    e.input * r.input * speed,
+    e.output * r.output * speed + searches,
+    e.cacheRead * r.cacheRead * speed,
+    (e.cacheWrite5m * r.cacheWrite5m + e.cacheWrite1h * r.cacheWrite1h) * speed,
+  ];
   const noCache = prompt * r.input + e.output * r.output;
-  return { cost: tokens * speed + searches, noCacheCost: noCache * speed + searches, priced: true };
+  return { cost: parts[0] + parts[1] + parts[2] + parts[3], noCacheCost: noCache * speed + searches, parts, priced: true };
 }

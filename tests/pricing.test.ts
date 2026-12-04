@@ -53,6 +53,17 @@ describe('pricing', () => {
     const e = event({ input: 10, output: 50, cacheRead: 2000, cacheWrite5m: 100, cacheWrite1h: 200, webSearches: 1 });
     const expected = 10 * 4e-6 + 50 * 2e-5 + 2000 * 2e-7 + 100 * 5e-6 + 200 * 8e-6 + 0.01;
     expect(priceEvent(e, table).cost).toBeCloseTo(expected, 12);
+    const [input, output, cacheRead, cacheWrite] = priceEvent(e, table).parts;
+    expect(input).toBeCloseTo(10 * 4e-6, 12);
+    expect(output).toBeCloseTo(50 * 2e-5 + 0.01, 12);
+    expect(cacheRead).toBeCloseTo(2000 * 2e-7, 12);
+    expect(cacheWrite).toBeCloseTo(100 * 5e-6 + 200 * 8e-6, 12);
+  });
+
+  it('splits a recorded cost across token classes so the parts add up', () => {
+    const e = event({ model: 'amazon/ergo-1.0', input: 1000, output: 100, recordedCost: 0.02 });
+    const parts = priceEvent(e, table).parts;
+    expect(parts.reduce((a, b) => a + b, 0)).toBeCloseTo(0.02, 12);
   });
 
   it('reports what the same request would cost without prompt caching', () => {

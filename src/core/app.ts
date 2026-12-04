@@ -35,6 +35,8 @@ export function createApp(opts: AppOptions): App {
   let running: Promise<Report> | null = null;
   let pricing: { loaded: LoadedPricing; at: number } | null = null;
   let firstRun = true;
+  /** Demo mode never touches the real config file; plan edits live in memory instead. */
+  let demoConfig: Config = { plans: {} };
 
   const setStatus = (patch: Partial<ScanStatus>): void => {
     status = { ...status, ...patch };
@@ -50,13 +52,14 @@ export function createApp(opts: AppOptions): App {
   async function run(): Promise<Report> {
     const now = Date.now();
     setStatus({ phase: 'discovering', startedAt: now, finishedAt: null, error: null });
-    const config = await loadConfig(opts.configDir);
-
     if (opts.demo) {
       const events = demoEvents(now);
       setStatus({ phase: 'pricing' });
-      return buildReport({ events, sources: demoSources(events), plans: DEMO_PLANS, pricing: await prices(), home: opts.home, demo: true, now });
+      const plans = resolvePlans(DEMO_PLANS, demoConfig.plans);
+      return buildReport({ events, sources: demoSources(events), plans, pricing: await prices(), home: opts.home, demo: true, now });
     }
+
+    const config = await loadConfig(opts.configDir);
 
     const pricingPromise = prices();
     const scanned = await scan({
@@ -102,9 +105,12 @@ export function createApp(opts: AppOptions): App {
     status: () => status,
     report: () => latest,
     refresh,
-    config: () => loadConfig(opts.configDir),
+    config: () => (opts.demo ? Promise.resolve(demoConfig) : loadConfig(opts.configDir)),
     async saveConfig(config) {
-      await saveConfig(opts.configDir, config);
+      if (opts.demo) demoConfig = config;
+      else await saveConfig(opts.configDir, config);
+      // A scan already in flight read the old settings: wait for it, then rebuild with the new ones.
+      if (running !== null) await running.catch(() => undefined);
       return refresh();
     },
   };

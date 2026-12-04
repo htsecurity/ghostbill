@@ -75,12 +75,14 @@ const MESSAGES_SQL = `
 
 /** Reads the SQLite store read-only. Throws with a readable message when node:sqlite is unavailable. */
 export async function readOpenCodeDb(dbPath: string): Promise<UsageEvent[]> {
-  let sqlite: SqliteModule;
+  // getBuiltinModule instead of import(): bundlers rewrite 'node:sqlite' to a bare 'sqlite' package that does not exist.
+  let sqlite: SqliteModule | undefined;
   try {
-    sqlite = (await import('node:sqlite')) as unknown as SqliteModule;
+    sqlite = process.getBuiltinModule('node:sqlite') as unknown as SqliteModule | undefined;
   } catch {
-    throw new Error('node:sqlite is not available in this Node version (needs Node 22.13+)');
+    sqlite = undefined;
   }
+  if (sqlite === undefined) throw new Error('node:sqlite is not available in this Node version (needs Node 22.13+)');
   const db = new sqlite.DatabaseSync(dbPath, { readOnly: true });
   try {
     const rows = db.prepare(MESSAGES_SQL).all();

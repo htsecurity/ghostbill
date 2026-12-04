@@ -113,7 +113,7 @@ function sessionFor(r: Rand, dayStart: number): SessionSpec {
   const roll = r();
   const start = dayStart + between(r, 8, 23) * 3_600_000 + between(r, 0, 59) * 60_000;
   const project = pick(r, PROJECTS);
-  if (roll < 0.62) return { source: 'claude-code', model: r() < 0.88 ? 'claude-opus-5-5' : pick(r, ['claude-fable-5-2', 'claude-sonnet-5-5', 'claude-haiku-5-5']), project, start, requests: between(r, 15, 220) };
+  if (roll < 0.62) return { source: 'claude-code', model: r() < 0.88 ? 'claude-opus-5-5' : pick(r, ['claude-fable-5-2', 'claude-sonnet-5-5', 'claude-haiku-5-5']), project, start, requests: between(r, 30, 320) };
   if (roll < 0.8) return { source: 'codex', model: pick(r, ['gpt-6.2-sol', 'gpt-6.2-sol', 'gpt-6.1-terra']), project, start, requests: between(r, 10, 120) };
   if (roll < 0.9) return { source: 'cowork', model: 'claude-opus-5-5', project: 'Claude Cowork', start, requests: between(r, 20, 160) };
   return { source: 'opencode', model: pick(r, ['google/gemini-4-hydrogen', 'deepseek/deepseek-v4-flash', 'beam-free']), project, start, requests: between(r, 5, 60) };
@@ -129,7 +129,7 @@ export function demoEvents(now: number): UsageEvent[] {
     const weekday = new Date(dayStart).getDay();
     const ramp = 0.35 + 0.65 * (1 - d / DAYS);
     const busy = (weekday === 0 || weekday === 6 ? 0.45 : 1) * ramp;
-    const sessions = Math.max(0, Math.round((1 + r() * 6) * busy) - (r() < 0.08 ? 3 : 0));
+    const sessions = Math.max(0, Math.round((2 + r() * 9) * busy) - (r() < 0.08 ? 4 : 0));
     for (let s = 0; s < sessions; s++) {
       const spec = sessionFor(r, dayStart);
       if (spec.start > now) continue;
