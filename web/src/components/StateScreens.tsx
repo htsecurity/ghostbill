@@ -36,7 +36,7 @@ export function ErrorScreen({ message, onRetry }: { message: string; onRetry: ()
     <Shell>
       <h1 className="mt-6 text-3xl font-bold tracking-tight">{t('error.title')}</h1>
       <p className="mt-3 rounded-xl bg-surface px-4 py-3 text-sm text-critical">{message}</p>
-      <button type="button" onClick={onRetry} className="mt-6 min-h-10 self-start rounded-full bg-ink px-5 text-sm font-semibold text-bg hover:opacity-90">
+      <button type="button" onClick={onRetry} className="mt-6 min-h-11 self-start rounded-full bg-ink px-5 text-sm font-semibold text-bg hover:opacity-90">
         {t('error.retry')}
       </button>
     </Shell>

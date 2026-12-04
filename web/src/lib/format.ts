@@ -24,7 +24,7 @@ export function money(value: number, locale: string, cents?: boolean): string {
 
 /** Short money for axis ticks: $1.2K, $15K. */
 export function moneyShort(value: number, locale: string): string {
-  return nf(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  return nf(locale, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', notation: 'compact', maximumFractionDigits: 2 }).format(value);
 }
 
 const BILLION = 1e9;
@@ -73,6 +73,11 @@ export function dayShort(day: string, locale: string): string {
 
 export function dayLong(day: string, locale: string): string {
   return dtf(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(dayDate(day));
+}
+
+/** A calendar date without the weekday: "4 dic 2026", "Dec 4, 2026". */
+export function dayMedium(day: string, locale: string): string {
+  return dtf(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(dayDate(day));
 }
 
 export function dayRange(start: string, end: string, locale: string): string {

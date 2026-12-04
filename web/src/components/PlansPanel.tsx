@@ -46,7 +46,7 @@ function PlanFields({ provider, value, detected, onChange }: { provider: Provide
       </legend>
       <div className="clear-both flex flex-col gap-1 pt-1 text-sm">
         {([true, false] as const).map((active) => (
-          <label key={String(active)} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-ink-2 has-[:checked]:text-ink">
+          <label key={String(active)} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-ink-2 has-[:checked]:text-ink">
             <input type="radio" name={`${id}-mode`} checked={value.active === active} onChange={() => onChange({ ...value, active })} className="size-4 accent-[var(--color-accent)]" />
             {t(active ? 'plans.active' : 'plans.inactive')}
           </label>
@@ -62,7 +62,7 @@ function PlanFields({ provider, value, detected, onChange }: { provider: Provide
                 const preset = presets.find((p) => p.name === e.target.value);
                 onChange({ ...value, name: e.target.value, monthlyUsd: preset === undefined ? value.monthlyUsd : preset.usd });
               }}
-              className="mt-1 block h-10 w-full rounded-lg border border-line bg-bg px-3 text-ink"
+              className="mt-1 block h-11 w-full rounded-lg border border-line bg-bg px-3 text-ink"
             >
               {names.map((n) => (
                 <option key={n} value={n}>
@@ -81,7 +81,7 @@ function PlanFields({ provider, value, detected, onChange }: { provider: Provide
               step="any"
               value={value.monthlyUsd ?? ''}
               onChange={(e) => onChange({ ...value, monthlyUsd: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) })}
-              className="tabular mt-1 block h-10 w-full rounded-lg border border-line bg-bg px-3 text-ink"
+              className="tabular mt-1 block h-11 w-full rounded-lg border border-line bg-bg px-3 text-ink"
             />
           </label>
           {value.monthlyUsd === null && <p className="text-sm text-warning sm:col-span-2">{t('plans.unpriced', { name: value.name })}</p>}
@@ -129,7 +129,7 @@ export function PlansPanel({ report, onReport, className }: { report: Report; on
           <button
             type="submit"
             disabled={!dirty || state.kind === 'saving'}
-            className="min-h-10 rounded-full bg-ink px-5 text-sm font-semibold text-bg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-h-11 rounded-full bg-ink px-5 text-sm font-semibold text-bg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {state.kind === 'saving' ? t('plans.saving') : t('plans.save')}
           </button>

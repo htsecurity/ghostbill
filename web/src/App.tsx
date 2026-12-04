@@ -32,7 +32,7 @@ import {
   totals,
   type RangeKey,
 } from './lib/derive.ts';
-import { dayLong, modelLabel } from './lib/format.ts';
+import { dayMedium, modelLabel } from './lib/format.ts';
 import { useI18n } from './lib/i18n.tsx';
 import { useViewState } from './lib/url-state.ts';
 import { useReport } from './useReport.ts';
@@ -98,7 +98,7 @@ function Dashboard({ report, refreshing, updatedAt, onReport }: DashboardProps) 
 
   const priced = t('footer.prices', {
     origin: t(`footer.origin.${report.pricing.origin}`),
-    date: report.pricing.fetchedAt === null ? '' : dayLong(report.pricing.fetchedAt.slice(0, 10), locale),
+    date: report.pricing.fetchedAt === null ? '' : dayMedium(report.pricing.fetchedAt.slice(0, 10), locale),
   });
 
   return (

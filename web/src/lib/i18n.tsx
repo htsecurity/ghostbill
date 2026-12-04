@@ -79,6 +79,10 @@ const es = {
   'hours.title': 'Cuándo trabajas',
   'hours.desc': 'Peticiones por día de la semana y hora, en tu zona horaria.',
   'weekday.short': 'L,M,X,J,V,S,D',
+  'weekday.long': 'Lunes,Martes,Miércoles,Jueves,Viernes,Sábado,Domingo',
+  'hours.peak': 'Hora punta',
+  'hours.weekend': 'Fines de semana',
+  'hours.night': 'De noche (22–6 h)',
 
   'sessions.title': 'Sesiones más caras',
   'sessions.project': 'Proyecto',
@@ -92,7 +96,7 @@ const es = {
   'sessions.empty': 'Sin sesiones en este periodo.',
 
   'plans.title': 'Tus suscripciones',
-  'plans.desc': 'Las detectamos de Claude Code y Codex. Cámbialas si pagas otra cosa; se guardan solo en tu equipo.',
+  'plans.desc': 'Detectadas a partir de Claude Code y Codex. Cámbialas si pagas otra cosa; se guardan solo en tu equipo.',
   'plans.anthropic': 'Anthropic (Claude Code, Cowork)',
   'plans.openai': 'OpenAI (Codex)',
   'plans.active': 'Pago una suscripción',
@@ -212,6 +216,10 @@ const en: Record<MessageKey, string> = {
   'hours.title': 'When you work',
   'hours.desc': 'Requests by weekday and hour, in your time zone.',
   'weekday.short': 'Mo,Tu,We,Th,Fr,Sa,Su',
+  'weekday.long': 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday',
+  'hours.peak': 'Busiest hour',
+  'hours.weekend': 'Weekends',
+  'hours.night': 'At night (10 pm–6 am)',
 
   'sessions.title': 'Most expensive sessions',
   'sessions.project': 'Project',

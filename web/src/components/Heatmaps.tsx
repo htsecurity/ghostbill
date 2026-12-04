@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { AXIS_TEXT, HEAT_EMPTY, HEAT_RAMP, heatColor } from '../lib/colors.ts';
 import { addDays, type HourCell } from '../lib/derive.ts';
-import { dayLong, integer, money, monthShort } from '../lib/format.ts';
+import { dayLong, integer, money, monthShort, percent } from '../lib/format.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { Panel } from './Panel.tsx';
 
@@ -148,21 +148,32 @@ export function HourHeatmap({ cells, className }: HourProps) {
   const { t, locale } = useI18n();
   const { box, show, hide, layer } = useTip();
   const weekdays = t('weekday.short').split(',');
+  const weekdayNames = t('weekday.long').split(',');
   const max = cells.reduce((m, c) => Math.max(m, c.requests), 0);
   const left = 22;
   const top = 4;
   const width = left + 24 * (H_CELL + H_GAP);
   const height = top + 7 * (H_CELL + H_GAP) + 16;
   const busiest = cells.reduce<HourCell | null>((best, c) => (best === null || c.requests > best.requests ? c : best), null);
+  const total = cells.reduce((s, c) => s + c.requests, 0);
+  const share = (keep: (c: HourCell) => boolean): string => percent(total > 0 ? cells.filter(keep).reduce((s, c) => s + c.requests, 0) / total : 0, locale);
+  const facts =
+    busiest === null || total === 0
+      ? []
+      : [
+          { label: t('hours.peak'), value: `${weekdayNames[busiest.weekday] ?? ''}, ${busiest.hour}:00–${busiest.hour + 1}:00` },
+          { label: t('hours.weekend'), value: share((c) => c.weekday >= 5) },
+          { label: t('hours.night'), value: share((c) => c.hour >= 22 || c.hour < 6) },
+        ];
 
   return (
     <Panel title={t('hours.title')} description={t('hours.desc')} className={className}>
-      <div ref={box} className="relative overflow-x-auto">
+      <div ref={box} className="relative mb-5 overflow-x-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-auto w-full min-w-[300px] max-w-[620px]"
           role="img"
-          aria-label={busiest === null ? t('hours.title') : `${t('hours.title')}: ${weekdays[busiest.weekday] ?? ''} ${busiest.hour}:00`}
+          aria-label={busiest === null ? t('hours.title') : `${t('hours.title')}: ${weekdayNames[busiest.weekday] ?? ''}, ${busiest.hour}:00`}
           onMouseLeave={hide}
         >
           {weekdays.map((w, d) => (
@@ -189,7 +200,7 @@ export function HourHeatmap({ cells, className }: HourProps) {
                   e,
                   <>
                     <span className="text-ink-2">
-                      {weekdays[c.weekday]} {c.hour}:00–{c.hour + 1}:00
+                      {weekdayNames[c.weekday]}, {c.hour}:00–{c.hour + 1}:00
                     </span>
                     <strong className="ml-2">{t('ranked.requests', { n: integer(c.requests, locale) })}</strong>
                     <span className="ml-2 text-ink-2">{money(c.cost, locale)}</span>
@@ -201,6 +212,16 @@ export function HourHeatmap({ cells, className }: HourProps) {
         </svg>
         {layer}
       </div>
+      {facts.length > 0 && (
+        <dl className="divide-y divide-line border-t border-line text-sm">
+          {facts.map((f) => (
+            <div key={f.label} className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="text-ink-2">{f.label}</dt>
+              <dd className="tabular font-semibold text-ink">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </Panel>
   );
 }

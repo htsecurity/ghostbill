@@ -33,27 +33,32 @@ interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[];
   onChange: (value: T) => void;
   size?: 'sm' | 'md';
+  /** On phones, span the full width and split it evenly instead of scrolling. */
+  fill?: boolean;
 }
 
 /** A radio group drawn as pills; arrow keys move between options. */
-export function Segmented<T extends string>({ label, value, options, onChange, size = 'md' }: SegmentedProps<T>) {
-  const move = (delta: number): void => {
-    const index = options.findIndex((o) => o.value === value);
-    const next = options[(index + delta + options.length) % options.length];
-    if (next !== undefined) onChange(next.value);
+export function Segmented<T extends string>({ label, value, options, onChange, size = 'md', fill = false }: SegmentedProps<T>) {
+  /** Roving focus: arrows pick the next option and move focus with the selection. */
+  const move = (group: HTMLElement, delta: number): void => {
+    const index = (options.findIndex((o) => o.value === value) + delta + options.length) % options.length;
+    const next = options[index];
+    if (next === undefined) return;
+    onChange(next.value);
+    group.querySelectorAll<HTMLButtonElement>('[role="radio"]')[index]?.focus();
   };
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex shrink-0 rounded-full border border-line bg-bg/60 p-1"
+      className={clsx('shrink-0 rounded-full border border-line bg-bg/60 p-1', fill ? 'flex w-full sm:inline-flex sm:w-auto sm:self-start' : 'inline-flex')}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault();
-          move(1);
+          move(e.currentTarget, 1);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
           e.preventDefault();
-          move(-1);
+          move(e.currentTarget, -1);
         }
       }}
     >
@@ -68,8 +73,10 @@ export function Segmented<T extends string>({ label, value, options, onChange, s
             tabIndex={checked ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={clsx(
-              'whitespace-nowrap rounded-full font-medium transition-colors duration-200',
-              size === 'sm' ? 'px-3 py-1 text-xs' : 'min-h-9 px-3.5 py-1.5 text-sm',
+              'rounded-full font-medium transition-colors duration-200',
+              fill ? 'flex-1 px-1 leading-tight sm:flex-none sm:whitespace-nowrap' : 'whitespace-nowrap',
+              size === 'sm' ? 'min-h-11 px-3 text-xs sm:min-h-7' : 'min-h-11 text-sm sm:min-h-9 sm:px-3.5',
+              size === 'md' && !fill && 'px-3.5',
               checked ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
             )}
           >

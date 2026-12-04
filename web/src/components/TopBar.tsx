@@ -20,10 +20,10 @@ interface TopBarProps {
 export function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true">
-      <path d="M6 4h20v24l-3.33-2.5L19.33 28 16 25.5 12.67 28 9.33 25.5 6 28z" fill="#ece8f6" />
-      <circle cx="12.5" cy="13" r="2" fill="#1e1a2b" />
-      <circle cx="19.5" cy="13" r="2" fill="#1e1a2b" />
-      <path d="M11 19h10" stroke="#9d87ff" strokeWidth="2" strokeLinecap="round" />
+      <path d="M6 4h20v24l-3.33-2.5L19.33 28 16 25.5 12.67 28 9.33 25.5 6 28z" fill="var(--color-paper)" />
+      <circle cx="12.5" cy="13" r="2" fill="var(--color-paper-ink)" />
+      <circle cx="19.5" cy="13" r="2" fill="var(--color-paper-ink)" />
+      <path d="M11 19h10" stroke="var(--color-accent)" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -43,7 +43,7 @@ export function TopBar({ range, onRange, sources, hidden, onToggleSource, update
             <p className="text-xl font-bold leading-none tracking-tight" style={{ fontStretch: '88%' }}>
               ghostbill
             </p>
-            <p className="mt-1 truncate text-sm text-ink-3">{t('tagline')}</p>
+            <p className="mt-1 text-sm text-balance text-ink-3">{t('tagline')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-4">
@@ -57,11 +57,9 @@ export function TopBar({ range, onRange, sources, hidden, onToggleSource, update
 
       <nav
         aria-label={t('range.label')}
-        className="z-30 -mx-4 sm:sticky sm:top-0 flex flex-col gap-3 border-b border-line/70 bg-bg/85 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:-mx-10 lg:px-10"
+        className="z-30 -mx-4 sm:sticky sm:top-0 flex flex-col gap-3 border-b border-line/70 bg-bg/85 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:flex-row lg:items-center lg:justify-between lg:px-10"
       >
-        <div className="-mx-1 overflow-x-auto px-1">
-          <Segmented label={t('range.label')} value={range} onChange={onRange} options={RANGES.map((r) => ({ value: r, label: t(`range.${r}`) }))} />
-        </div>
+        <Segmented fill label={t('range.label')} value={range} onChange={onRange} options={RANGES.map((r) => ({ value: r, label: t(`range.${r}`) }))} />
         <div role="group" aria-label={t('tools.label')} className="flex flex-wrap gap-1.5">
           {found.map((id) => {
             const on = !hidden.includes(id);
@@ -72,7 +70,7 @@ export function TopBar({ range, onRange, sources, hidden, onToggleSource, update
                 aria-pressed={on}
                 onClick={() => onToggleSource(id)}
                 className={clsx(
-                  'inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm transition-colors duration-200',
+                  'inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm transition-colors duration-200 sm:min-h-9',
                   on ? 'border-axis bg-surface-2 text-ink' : 'border-line text-ink-3 line-through decoration-ink-3/60 hover:text-ink-2',
                 )}
               >

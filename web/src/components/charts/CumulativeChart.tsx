@@ -1,5 +1,5 @@
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
-import { ACCENT, AXIS_TEXT, GRID, PLAN_LINE } from '../../lib/colors.ts';
+import { ACCENT, AXIS_TEXT, GRID, PLAN_LINE, SURFACE } from '../../lib/colors.ts';
 import type { CumulativeRow } from '../../lib/derive.ts';
 import { dayLong, dayShort, money, moneyShort } from '../../lib/format.ts';
 import { useI18n } from '../../lib/i18n.tsx';
@@ -61,7 +61,7 @@ export function CumulativeChart({ rows, hasPlan }: CumulativeChartProps) {
               isAnimationActive={!reduced}
               animationDuration={1400}
               animationEasing="ease-out"
-              activeDot={{ r: 5, stroke: '#1a1724', strokeWidth: 2 }}
+              activeDot={{ r: 5, stroke: SURFACE, strokeWidth: 2 }}
             />
             {hasPlan && (
               <Line
@@ -73,7 +73,7 @@ export function CumulativeChart({ rows, hasPlan }: CumulativeChartProps) {
                 dot={false}
                 isAnimationActive={!reduced}
                 animationDuration={1400}
-                activeDot={{ r: 5, stroke: '#1a1724', strokeWidth: 2 }}
+                activeDot={{ r: 5, stroke: SURFACE, strokeWidth: 2 }}
               />
             )}
           </ComposedChart>

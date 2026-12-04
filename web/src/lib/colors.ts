@@ -35,6 +35,9 @@ export const HEAT_EMPTY = '#201c2d';
 export const ACCENT = '#9d87ff';
 export const PLAN_LINE = '#d9d4e8';
 export const GRID = '#2d2940';
+/** Chart surface, used for the gap ring around active dots and between stacked bars. */
+export const SURFACE = '#1a1724';
+export const HOVER_FILL = 'rgb(157 135 255 / 0.08)';
 export const AXIS_TEXT = '#8f8aa5';
 
 /** Picks a ramp step for a value, on a square-root scale so a few huge days do not flatten the rest. */

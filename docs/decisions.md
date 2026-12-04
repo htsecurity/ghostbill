@@ -15,3 +15,10 @@ Non-obvious calls made while building ghostbill, one line each.
 - 2026-12-04 · Plan detection reads only plan fields from `~/.claude.json` (never email/name) and the `plan_type` Codex writes into its session logs; `~/.codex/auth.json` is never opened.
 - 2026-12-04 · ChatGPT `plan_type: "pro"` maps to $200 although a $100 Pro tier exists; the value is editable in the dashboard.
 - 2026-12-04 · Fast mode priced at 2× standard (Anthropic's published fast rates for Opus 5.5 and Fable 5.2); web search at $10 per 1,000.
+- 2026-12-04 · Dashboard uses a CSS-only receipt print and a 30-line rAF count-up instead of the `motion` library (one less dependency, same effect); recharts keeps its built-in chart animations. All motion stops under prefers-reduced-motion.
+- 2026-12-04 · Cost per token class (`Fact.k`) is computed at pricing time so the token mix can show tokens vs cost. A recorded cost we cannot re-price (OpenCode) is split by rough class weights; only the split is estimated, the total stays the recorded one.
+- 2026-12-04 · Plan cost is prorated from the first day each subscription's tools were used, and only for tools left switched on. Hiding Claude Code keeps the Anthropic plan if Cowork is still shown, so the receipt can honestly say "check your plan".
+- 2026-12-04 · The browser checks the report's shape by hand (version, arrays) instead of shipping zod to the client: the payload comes from our own local server and zod would add ~50 KB to the page.
+- 2026-12-04 · `--demo` keeps plan edits in memory and never writes the real config file.
+- 2026-12-04 · OpenCode's database is opened with `process.getBuiltinModule('node:sqlite')` because esbuild rewrote `import('node:sqlite')` to a non-existent `sqlite` package in the bundle. `tests/bundle.test.ts` runs the built CLI against a fake home to catch this class of bug.
+- 2026-12-04 · Spanish compact numbers above 10^9 are written "8,4 mil M" (Intl stops at "8424 M").

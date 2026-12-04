@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bar, BarChart, BarStack, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
 import type { SourceId } from '../../../../src/core/report-types.ts';
-import { AXIS_TEXT, GRID, SOURCE_COLOR, SOURCE_NAME } from '../../lib/colors.ts';
+import { AXIS_TEXT, GRID, HOVER_FILL, SOURCE_COLOR, SOURCE_NAME, SURFACE } from '../../lib/colors.ts';
 import type { DailyRow } from '../../lib/derive.ts';
 import { dayLong, dayShort, money, moneyShort } from '../../lib/format.ts';
 import { useI18n } from '../../lib/i18n.tsx';
@@ -57,7 +57,7 @@ export function DailyChart({ rows, sources, className }: DailyChartProps) {
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="d" tickFormatter={(d: string) => dayShort(d, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={28} />
               <YAxis tickFormatter={(v: number) => moneyShort(v, locale)} tick={{ fill: AXIS_TEXT, fontSize: 12 }} tickLine={false} axisLine={false} width={52} />
-              <Tooltip content={renderTooltip} cursor={{ fill: 'rgb(157 135 255 / 0.08)' }} />
+              <Tooltip content={renderTooltip} cursor={{ fill: HOVER_FILL }} />
               <BarStack stackId="cost" radius={[4, 4, 0, 0]}>
                 {used.map((s) => (
                   <Bar
@@ -65,7 +65,7 @@ export function DailyChart({ rows, sources, className }: DailyChartProps) {
                     dataKey={s}
                     name={SOURCE_NAME[s]}
                     fill={SOURCE_COLOR[s]}
-                    stroke="#1a1724"
+                    stroke={SURFACE}
                     strokeWidth={1}
                     maxBarSize={24}
                     isAnimationActive={!reduced}
@@ -77,7 +77,7 @@ export function DailyChart({ rows, sources, className }: DailyChartProps) {
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="mt-4 max-h-72 overflow-auto rounded-lg border border-line">
+        <div className="mt-4 h-72 min-h-64 grow overflow-auto rounded-lg border border-line">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-surface-2 text-left text-ink-2">
               <tr>
