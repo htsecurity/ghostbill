@@ -40,7 +40,7 @@ node dist/cli.js
 - **Cuándo trabajas.** Un mapa de calor por día y hora con tu hora punta, el peso de los fines de semana y de la noche, y un calendario de 12 meses.
 - **Las sesiones más caras**, con proyecto, modelo, duración y tokens.
 - **Tus suscripciones.** Detectadas a partir de Claude Code y Codex, y editables desde el panel.
-- **Comparte la factura.** Convierte el ticket en una imagen de 1280×640 para descargarla o copiarla. Solo lleva totales, nunca proyectos ni sesiones.
+- **Comparte la factura.** Convierte el ticket en una imagen 2:1 (un PNG de 2560×1280) para descargarla o copiarla. Solo lleva totales, nunca proyectos ni sesiones.
 - **Oculta los proyectos.** El botón del ojo en la cabecera cambia los nombres de proyecto por «Proyecto 1, 2…» en todo el panel, para que puedas hacer capturas sin miedo.
 - **En directo.** Se actualiza cada minuto mientras la pestaña está abierta. Los filtros van en la URL, así que puedes guardar una vista en marcadores.
 - En español e inglés. Respeta la preferencia de movimiento reducido.

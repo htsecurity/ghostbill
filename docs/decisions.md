@@ -30,3 +30,6 @@ Non-obvious calls made while building ghostbill, one line each.
 - 2026-12-07 · The repo's social preview is the share card itself (demo data, English), so it shows what the tool makes.
 - 2026-12-07 · `prepublishOnly` runs `pnpm build && pnpm check`, so a stale or failing build cannot reach npm.
 - 2026-12-07 · The README switch to `npx ghostbill` is pushed only after the package is live on npm, so the repo never tells people to run a command that 404s.
+- 2026-12-07 · Share card layout adapts instead of assuming one bill shape: the price-source footer wraps inside the paper, the barcode narrows when the stamp is long ("CHECK YOUR PLAN"), and the receipt is centred and scaled down if it would not fit in 640 px. Checked for covered/overpaid/no-plan, 30 days and all time, ES and EN.
+- 2026-12-07 · The share dialog numbers each render and drops a result that arrives after the dialog was closed or reopened, so a slow render can never show a stale bill.
+- 2026-12-07 · Message dictionaries moved from `i18n.tsx` to `messages.ts` (plain data plus `translator()`), so code outside React and the node-side tests can use them without JSX. `i18n.tsx` keeps only the provider and re-exports the types.

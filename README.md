@@ -40,7 +40,7 @@ node dist/cli.js
 - **When you work.** A weekday × hour heatmap with your busiest hour, weekend share and night share, and a 12-month calendar.
 - **Most expensive sessions**, with project, model, duration and tokens.
 - **Your subscriptions.** Detected from Claude Code and Codex, editable in the dashboard.
-- **Share the bill.** Turns the receipt into a 1280×640 image to download or copy. It shows totals only, never projects or sessions.
+- **Share the bill.** Turns the receipt into a 2:1 image (a 2560×1280 PNG) to download or copy. It shows totals only, never projects or sessions.
 - **Hide projects.** The eye button in the header swaps project names for "Project 1, 2…" everywhere, so you can screenshot the dashboard safely.
 - **Live.** Refreshes every minute while the tab is open. Filters live in the URL, so a view can be bookmarked.
 - English and Spanish. Respects reduced motion.
