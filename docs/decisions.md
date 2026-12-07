@@ -22,3 +22,7 @@ Non-obvious calls made while building ghostbill, one line each.
 - 2026-12-04 · `--demo` keeps plan edits in memory and never writes the real config file.
 - 2026-12-04 · OpenCode's database is opened with `process.getBuiltinModule('node:sqlite')` because esbuild rewrote `import('node:sqlite')` to a non-existent `sqlite` package in the bundle. `tests/bundle.test.ts` runs the built CLI against a fake home to catch this class of bug.
 - 2026-12-04 · Spanish compact numbers above 10^9 are written "8,4 mil M" (Intl stops at "8424 M").
+- 2026-12-07 · The share image is drawn on a canvas (`web/src/lib/share-card.ts`) instead of screenshotting the DOM with html-to-image: no new dependency, a fixed 1280×640 layout at 2× that looks the same on every screen, and it can never pick up project names from the page. Colours come from the theme's CSS variables.
+- 2026-12-07 · The receipt's lines, payments and stamp live in `receipt-model.ts`, shared by the on-screen receipt and the image, so the two cannot drift apart.
+- 2026-12-07 · CSP `img-src` now allows `blob:` so the dialog can show and download the PNG from an object URL. Scripts and connections stay `'self'` only.
+- 2026-12-07 · "Hide projects" is the URL flag `?private=1` (bookmarkable, like the other filters). Aliases are numbered by all-time API cost, not by the current range, so "Project 1" stays the same project when the range changes.

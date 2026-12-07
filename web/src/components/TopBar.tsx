@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { Eye, EyeOff } from 'lucide-react';
 import type { SourceId, SourceStatus } from '../../../src/core/report-types.ts';
 import { SOURCE_COLOR, SOURCE_NAME, SOURCE_ORDER } from '../lib/colors.ts';
 import type { RangeKey } from '../lib/derive.ts';
@@ -15,6 +16,8 @@ interface TopBarProps {
   updatedAt: number;
   refreshing: boolean;
   now: number;
+  masked: boolean;
+  onMasked: (masked: boolean) => void;
 }
 
 export function Logo() {
@@ -30,7 +33,7 @@ export function Logo() {
 
 const RANGES: readonly RangeKey[] = ['7d', '30d', '90d', 'ytd', 'all'];
 
-export function TopBar({ range, onRange, sources, hidden, onToggleSource, updatedAt, refreshing, now }: TopBarProps) {
+export function TopBar({ range, onRange, sources, hidden, onToggleSource, updatedAt, refreshing, now, masked, onMasked }: TopBarProps) {
   const { t, lang, setLang, locale } = useI18n();
   const found = SOURCE_ORDER.filter((id) => sources.some((s) => s.id === id && s.found));
 
@@ -46,11 +49,25 @@ export function TopBar({ range, onRange, sources, hidden, onToggleSource, update
             <p className="mt-1 text-sm text-balance text-ink-3">{t('tagline')}</p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <p className="hidden items-center gap-2 text-sm text-ink-3 sm:flex" aria-live="polite">
             <span aria-hidden="true" className={clsx('size-2 rounded-full bg-good', !refreshing && 'live-dot')} />
             {refreshing ? t('live.refreshing') : t('live.updated', { ago: relativeTime(updatedAt, now, locale) })}
           </p>
+          <button
+            type="button"
+            aria-pressed={masked}
+            aria-label={t('privacy.toggle')}
+            onClick={() => onMasked(!masked)}
+            title={t('privacy.hint')}
+            className={clsx(
+              'inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors sm:min-h-9 sm:min-w-9',
+              masked ? 'border-accent/60 bg-accent/15 text-ink' : 'border-line text-ink-2 hover:bg-surface-2 hover:text-ink',
+            )}
+          >
+            {masked ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+            <span className="sr-only md:not-sr-only">{t('privacy.toggle')}</span>
+          </button>
           <Segmented label={t('language')} size="sm" value={lang} onChange={(l: Lang) => setLang(l)} options={[{ value: 'es', label: 'ES' }, { value: 'en', label: 'EN' }]} />
         </div>
       </header>

@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { SourceId } from '../../../src/core/report-types.ts';
-import { SOURCE_NAME } from '../lib/colors.ts';
+import { barcodeBars } from '../lib/barcode.ts';
 import type { Bill, Bounds, PlanCost, Ranked } from '../lib/derive.ts';
-import { compact, dayRange, integer, money } from '../lib/format.ts';
+import { dayRange, money } from '../lib/format.ts';
 import { useI18n } from '../lib/i18n.tsx';
 import { useCountUp } from '../lib/motion.ts';
+import { receiptModel } from '../lib/receipt-model.ts';
 
 interface ReceiptProps {
   bill: Bill;
@@ -35,32 +35,23 @@ const Rule = ({ double }: { double?: boolean }) => (
   <div aria-hidden="true" className={`my-3 border-t-2 ${double === true ? 'border-double border-t-4' : 'border-dashed'} border-paper-ink/40`} />
 );
 
-/** Decorative barcode derived from the total, so each bill prints a different one. */
 function Barcode({ seed }: { seed: number }) {
-  const digits = String(Math.round(Math.abs(seed) * 100)).padStart(12, '7').slice(0, 24);
-  const bars = [...digits].flatMap((d, i) => [1 + (Number(d) % 3), 1 + ((Number(d) + i) % 2)]);
-  let x = 0;
+  const { bars } = barcodeBars(seed);
   return (
     <svg viewBox="0 0 120 28" className="h-8 min-w-24 flex-1" preserveAspectRatio="none" aria-hidden="true">
-      {bars.map((w, i) => {
-        const rect = i % 2 === 0 ? <rect key={i} x={x} y={0} width={w} height={28} fill="currentColor" /> : null;
-        x += w;
-        return rect;
-      })}
+      {bars.map((b) => (
+        <rect key={b.x} x={b.x} y={0} width={b.width} height={28} fill="currentColor" />
+      ))}
     </svg>
   );
 }
 
 export function Receipt({ bill, bounds, perSource, plans, pricedAt }: ReceiptProps) {
   const { t, locale } = useI18n();
-  const lines = perSource.filter((s) => s.requests > 0);
+  const model = receiptModel(bill, perSource, plans, pricedAt, t, locale);
+  const { lines, stamp } = model;
   const totalShown = useCountUp(bill.apiPrice, 900, 150 + (lines.length + 3) * 70);
   const stampDelay = `${(lines.length * 2 + plans.items.length + 9) * 70 + 300}ms`;
-
-  let stamp: string | null = t('stamp.covered');
-  if (bill.verdict === 'overpaid') stamp = t('stamp.check');
-  else if (bill.verdict === 'no-plan') stamp = t('stamp.paid');
-  else if (bill.verdict === 'empty') stamp = null;
 
   let i = 0;
   const next = (): number => i++;
@@ -82,47 +73,38 @@ export function Receipt({ bill, bounds, perSource, plans, pricedAt }: ReceiptPro
         {lines.map((s) => (
           <div key={s.key} className="mb-2">
             <Line i={next()}>
-              <Row label={SOURCE_NAME[s.key as SourceId] ?? s.key} value={money(s.cost, locale, true)} />
+              <Row label={s.label} value={s.value} />
             </Line>
             <Line i={next()} className="text-paper-muted">
-              {t('receipt.requests', { n: integer(s.requests, locale) })}, {t('receipt.tokens', { n: compact(s.tokens, locale) })}
+              {s.detail}
             </Line>
           </div>
         ))}
 
         <Rule />
         <Line i={next()}>
-          <Row strong label={t('receipt.subtotal')} value={money(totalShown, locale, true)} />
+          <Row strong label={model.subtotal.label} value={money(totalShown, locale, true)} />
         </Line>
 
-        {(plans.items.length > 0 || bill.apiSpend > 0) && (
+        {model.paid !== null && (
           <>
             <Rule />
-            {plans.items.map((p) => (
-              <Line key={p.provider} i={next()}>
-                <Row label={t('receipt.plan', { name: p.name, days: p.days })} value={money(p.cost, locale, true)} />
+            {model.payments.map((p) => (
+              <Line key={p.label} i={next()}>
+                <Row label={p.label} value={p.value} />
               </Line>
             ))}
-            {bill.apiSpend > 0 && (
-              <Line i={next()}>
-                <Row label={t('receipt.perToken')} value={money(bill.apiSpend, locale, true)} />
-              </Line>
-            )}
             <Line i={next()}>
-              <Row strong label={t('receipt.youPaid')} value={money(bill.paid, locale, true)} />
+              <Row strong label={model.paid.label} value={model.paid.value} />
             </Line>
           </>
         )}
 
-        {bill.verdict !== 'empty' && bill.verdict !== 'no-plan' && (
+        {model.result !== null && (
           <>
             <Rule double />
             <Line i={next()} className="text-base">
-              <Row
-                strong
-                label={bill.savings >= 0 ? t('receipt.saved') : t('receipt.overpaid')}
-                value={money(Math.abs(bill.savings), locale, true)}
-              />
+              <Row strong label={model.result.label} value={model.result.value} />
             </Line>
           </>
         )}
@@ -140,7 +122,7 @@ export function Receipt({ bill, bounds, perSource, plans, pricedAt }: ReceiptPro
           )}
         </Line>
         <Line i={next()} className="mt-3 text-center text-paper-muted">
-          {bill.verdict === 'covered' ? t('receipt.thanks') : pricedAt}
+          {model.footer}
         </Line>
 
       </div>

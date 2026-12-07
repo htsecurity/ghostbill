@@ -221,6 +221,18 @@ export const byModel = (facts: Fact[]): Ranked[] => rank(facts, (f) => f.m, (k) 
 export const byProject = (facts: Fact[], projects: string[]): Ranked[] => rank(facts, (f) => String(f.p), (k) => projects[Number(k)] ?? '?');
 export const bySource = (facts: Fact[]): Ranked[] => rank(facts, (f) => f.s, (k) => k);
 
+/**
+ * Stand-in project names for screenshots. Numbered by all-time cost, so "Project 1"
+ * stays the same project whatever period or tools are selected.
+ */
+export function maskedProjects(facts: Fact[], count: number, name: (n: number) => string): string[] {
+  const ranked = rank(facts, (f) => String(f.p), (k) => k).map((r) => Number(r.key));
+  const used = new Set(ranked);
+  const order = [...ranked, ...Array.from({ length: count }, (_, i) => i).filter((i) => !used.has(i))];
+  const position = new Map(order.map((index, pos) => [index, pos + 1]));
+  return Array.from({ length: count }, (_, i) => name(position.get(i) ?? i + 1));
+}
+
 /** Cost per day for the calendar heatmap. */
 export function dayCosts(facts: Fact[]): Map<string, number> {
   const map = new Map<string, number>();

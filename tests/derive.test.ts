@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Fact, Report } from '../src/core/report-types.ts';
-import { addDays, cumulative, daily, filterFacts, planCost, rangeBounds, tokenMix, totals } from '../web/src/lib/derive.ts';
+import { addDays, cumulative, daily, filterFacts, maskedProjects, planCost, rangeBounds, tokenMix, totals } from '../web/src/lib/derive.ts';
 
 function fact(over: Partial<Fact>): Fact {
   return { d: '2026-11-01', s: 'claude-code', m: 'claude-opus-5-5', p: 0, b: 'plan', n: 1, i: 1, o: 1, cr: 1, cw: 1, r: 0, c: 1, nc: 2, real: 0, k: [0.25, 0.25, 0.25, 0.25], ...over };
@@ -85,5 +85,20 @@ describe('token mix', () => {
     const mix = tokenMix([fact({ i: 2, o: 3, cr: 10, cw: 1, k: [0.1, 0.5, 0.2, 0.05] }), fact({ i: 1, o: 1, cr: 5, cw: 0, k: [0.1, 0.1, 0.1, 0] })]);
     expect(mix.tokens).toEqual([3, 4, 15, 1]);
     expect(mix.cost[1]).toBeCloseTo(0.6, 12);
+  });
+});
+
+describe('masked project names', () => {
+  const name = (n: number): string => `Project ${n}`;
+
+  it('numbers projects by all-time cost, most expensive first', () => {
+    const facts = [fact({ p: 0, c: 1 }), fact({ p: 1, c: 5 }), fact({ p: 2, c: 3 }), fact({ p: 0, c: 1 })];
+    expect(maskedProjects(facts, 3, name)).toEqual(['Project 3', 'Project 1', 'Project 2']);
+  });
+
+  it('gives projects without usage the numbers after the used ones, never a duplicate', () => {
+    const names = maskedProjects([fact({ p: 2, c: 4 })], 4, name);
+    expect(names[2]).toBe('Project 1');
+    expect(new Set(names).size).toBe(4);
   });
 });

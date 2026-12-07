@@ -8,6 +8,7 @@ import { PlansPanel } from './components/PlansPanel.tsx';
 import { RankedList } from './components/RankedList.tsx';
 import { Receipt } from './components/Receipt.tsx';
 import { SessionsTable } from './components/SessionsTable.tsx';
+import { ShareDialog } from './components/ShareDialog.tsx';
 import { SourcesPanel } from './components/SourcesPanel.tsx';
 import { EmptyScreen, ErrorScreen, ScanScreen } from './components/StateScreens.tsx';
 import { TokenMix } from './components/TokenMix.tsx';
@@ -25,6 +26,7 @@ import {
   firstDay,
   hourGrid,
   localToday,
+  maskedProjects,
   planCost,
   rangeBounds,
   tokenMix,
@@ -50,7 +52,7 @@ function useNow(): number {
   return now;
 }
 
-function useDashboard(report: Report, range: RangeKey, hidden: SourceId[], today: string) {
+function useDashboard(report: Report, range: RangeKey, hidden: SourceId[], today: string, projectNames: string[]) {
   return useMemo(() => {
     const selected = SOURCE_ORDER.filter((s) => !hidden.includes(s));
     const bounds = rangeBounds(range, today, firstDay(report.facts) ?? today);
@@ -68,13 +70,13 @@ function useDashboard(report: Report, range: RangeKey, hidden: SourceId[], today
       cumulative: cumulative(dailyRows, report, bounds, selected),
       perSource: bySource(facts),
       models: byModel(facts),
-      projects: byProject(facts, report.projects),
+      projects: byProject(facts, projectNames),
       mix: tokenMix(facts),
       calendar: calendarCosts(report.facts, today, CALENDAR_DAYS, selected),
       hours: hourGrid(report.hours, bounds, selected),
       sessions: topSessions(report.sessions, bounds, selected, TOP_SESSIONS),
     };
-  }, [report, range, hidden, today]);
+  }, [report, range, hidden, today, projectNames]);
 }
 
 interface DashboardProps {
@@ -89,7 +91,11 @@ function Dashboard({ report, refreshing, updatedAt, onReport }: DashboardProps) 
   const [view, setView] = useViewState();
   const now = useNow();
   const today = localToday(new Date(now));
-  const d = useDashboard(report, view.range, view.hidden, today);
+  const projectNames = useMemo(
+    () => (view.masked ? maskedProjects(report.facts, report.projects.length, (n) => t('privacy.project', { n })) : report.projects),
+    [report, view.masked, t],
+  );
+  const d = useDashboard(report, view.range, view.hidden, today, projectNames);
 
   const toggleSource = (id: SourceId): void => {
     const hidden = view.hidden.includes(id) ? view.hidden.filter((s) => s !== id) : [...view.hidden, id];
@@ -112,6 +118,8 @@ function Dashboard({ report, refreshing, updatedAt, onReport }: DashboardProps) 
         updatedAt={updatedAt}
         refreshing={refreshing}
         now={now}
+        masked={view.masked}
+        onMasked={(masked) => setView({ masked })}
       />
       {report.demo && <p className="rounded-xl border border-accent/40 bg-accent/10 px-4 py-2.5 text-sm text-ink">{t('demo.banner')}</p>}
 
@@ -122,6 +130,7 @@ function Dashboard({ report, refreshing, updatedAt, onReport }: DashboardProps) 
           </div>
           <div className="lg:col-span-5">
             <Receipt key={`${view.range}|${view.hidden.join()}|${lang}`} bill={d.bill} bounds={d.bounds} perSource={d.perSource} plans={d.plans} pricedAt={priced} />
+            {d.bill.verdict !== 'empty' && <ShareDialog bill={d.bill} bounds={d.bounds} perSource={d.perSource} plans={d.plans} pricedAt={priced} />}
           </div>
         </section>
 
@@ -143,7 +152,7 @@ function Dashboard({ report, refreshing, updatedAt, onReport }: DashboardProps) 
           <HourHeatmap cells={d.hours} className="lg:col-span-12 xl:col-span-4" />
           <CalendarHeatmap costs={d.calendar} today={today} className="lg:col-span-12" />
           <div className="lg:col-span-12">
-            <SessionsTable sessions={d.sessions} projects={report.projects} />
+            <SessionsTable sessions={d.sessions} projects={projectNames} />
           </div>
           <PlansPanel report={report} onReport={onReport} className="lg:col-span-7" />
           <SourcesPanel report={report} className="lg:col-span-5" />
