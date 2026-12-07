@@ -6,13 +6,21 @@ ghostbill reads the logs your AI coding tools already keep on your machine, coun
 
 [Leer en español](README.es.md)
 
-![The ghostbill dashboard: a $2,891 API-price total next to a printed receipt that says you paid $220](docs/media/hero-en.png)
+![The ghostbill dashboard counting up to $2,407 at API prices while a receipt prints line by line and gets stamped COVERED: you paid $220](docs/media/hero-en.gif)
 
 <sub>Screenshots use `--demo` synthetic data.</sub>
 
 ## Quick start
 
-ghostbill is not on npm yet. Run it from source:
+```bash
+npx ghostbill
+```
+
+It scans your logs (a few seconds the first time, then only new lines) and opens http://127.0.0.1:4317.
+
+Want to look before it reads anything? `npx ghostbill --demo` shows synthetic data.
+
+Needs Node 22.13 or newer. To run it from source instead:
 
 ```bash
 git clone https://github.com/htsecurity/ghostbill.git
@@ -21,12 +29,6 @@ pnpm install
 pnpm build
 node dist/cli.js
 ```
-
-It scans your logs (a few seconds the first time, then only new lines) and opens http://127.0.0.1:4317.
-
-Want to look before it reads anything? `node dist/cli.js --demo` shows synthetic data.
-
-Needs Node 22.13 or newer.
 
 ## What you get
 
@@ -38,6 +40,8 @@ Needs Node 22.13 or newer.
 - **When you work.** A weekday × hour heatmap with your busiest hour, weekend share and night share, and a 12-month calendar.
 - **Most expensive sessions**, with project, model, duration and tokens.
 - **Your subscriptions.** Detected from Claude Code and Codex, editable in the dashboard.
+- **Share the bill.** Turns the receipt into a 1280×640 image to download or copy. It shows totals only, never projects or sessions.
+- **Hide projects.** The eye button in the header swaps project names for "Project 1, 2…" everywhere, so you can screenshot the dashboard safely.
 - **Live.** Refreshes every minute while the tab is open. Filters live in the URL, so a view can be bookmarked.
 - English and Spanish. Respects reduced motion.
 

@@ -26,3 +26,7 @@ Non-obvious calls made while building ghostbill, one line each.
 - 2026-12-07 · The receipt's lines, payments and stamp live in `receipt-model.ts`, shared by the on-screen receipt and the image, so the two cannot drift apart.
 - 2026-12-07 · CSP `img-src` now allows `blob:` so the dialog can show and download the PNG from an object URL. Scripts and connections stay `'self'` only.
 - 2026-12-07 · "Hide projects" is the URL flag `?private=1` (bookmarkable, like the other filters). Aliases are numbered by all-time API cost, not by the current range, so "Project 1" stays the same project when the range changes.
+- 2026-12-07 · The README hero is a GIF recorded frame by frame: Playwright's fake clock drives the rAF count-ups and every CSS animation is paused and set to the same `currentTime`, so frames are evenly spaced and the number and the receipt stay in sync. 25 fps, 3 s hold on the last frame, ~600 KB.
+- 2026-12-07 · The repo's social preview is the share card itself (demo data, English), so it shows what the tool makes.
+- 2026-12-07 · `prepublishOnly` runs `pnpm build && pnpm check`, so a stale or failing build cannot reach npm.
+- 2026-12-07 · The README switch to `npx ghostbill` is pushed only after the package is live on npm, so the repo never tells people to run a command that 404s.

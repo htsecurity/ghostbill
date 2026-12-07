@@ -6,13 +6,21 @@ ghostbill lee los registros que tus herramientas de IA para programar ya guardan
 
 [Read in English](README.md)
 
-![El panel de ghostbill: 2891 $ a precio de API junto a un ticket impreso que dice que pagaste 220 $](docs/media/hero-es.png)
+![El panel de ghostbill cuenta hasta 2407 $ a precio de API mientras un ticket se imprime línea a línea y recibe el sello CUBIERTO: pagaste 220 $](docs/media/hero-es.gif)
 
 <sub>Las capturas usan datos sintéticos de `--demo`.</sub>
 
 ## Empezar
 
-ghostbill todavía no está en npm. Ejecútalo desde el código:
+```bash
+npx ghostbill
+```
+
+Lee tus registros (unos segundos la primera vez; después solo las líneas nuevas) y abre http://127.0.0.1:4317.
+
+¿Quieres verlo antes de que lea nada? `npx ghostbill --demo` muestra datos sintéticos.
+
+Necesita Node 22.13 o posterior. Si prefieres ejecutarlo desde el código:
 
 ```bash
 git clone https://github.com/htsecurity/ghostbill.git
@@ -21,12 +29,6 @@ pnpm install
 pnpm build
 node dist/cli.js
 ```
-
-Lee tus registros (unos segundos la primera vez; después solo las líneas nuevas) y abre http://127.0.0.1:4317.
-
-¿Quieres verlo antes de que lea nada? `node dist/cli.js --demo` muestra datos sintéticos.
-
-Necesita Node 22.13 o posterior.
 
 ## Qué muestra
 
@@ -38,6 +40,8 @@ Necesita Node 22.13 o posterior.
 - **Cuándo trabajas.** Un mapa de calor por día y hora con tu hora punta, el peso de los fines de semana y de la noche, y un calendario de 12 meses.
 - **Las sesiones más caras**, con proyecto, modelo, duración y tokens.
 - **Tus suscripciones.** Detectadas a partir de Claude Code y Codex, y editables desde el panel.
+- **Comparte la factura.** Convierte el ticket en una imagen de 1280×640 para descargarla o copiarla. Solo lleva totales, nunca proyectos ni sesiones.
+- **Oculta los proyectos.** El botón del ojo en la cabecera cambia los nombres de proyecto por «Proyecto 1, 2…» en todo el panel, para que puedas hacer capturas sin miedo.
 - **En directo.** Se actualiza cada minuto mientras la pestaña está abierta. Los filtros van en la URL, así que puedes guardar una vista en marcadores.
 - En español e inglés. Respeta la preferencia de movimiento reducido.
 
