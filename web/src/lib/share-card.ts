@@ -30,7 +30,10 @@ const SANS = '"Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-ser
 const MONO = '"Martian Mono Variable", ui-monospace, monospace';
 const LEFT = 80;
 const TEXT_WIDTH = 640;
-const PAPER = { x: 830, y: 36, width: 380, padding: 28, tooth: 10, tilt: 1.2 };
+const PAPER = { x: 830, width: 380, padding: 28, tooth: 10, tilt: 1.2 };
+/** Space kept free above and below the receipt. */
+const MARGIN = 28;
+const BARCODE_WIDTH = 150;
 
 interface Palette {
   bg: string;
@@ -182,8 +185,14 @@ type Item =
 const ROW = 25;
 const mono = (weight: number, size: number): string => `${weight} semi-condensed ${size}px ${MONO}`;
 
-function receiptItems(r: ShareCard['receipt']): Item[] {
+function receiptItems(ctx: CanvasRenderingContext2D, r: ShareCard['receipt']): Item[] {
   const rule = (double = false): Item => ({ kind: 'rule', double, height: 18 });
+  const footerFont = mono(400, 13);
+  ctx.font = footerFont;
+  // The price-source footer is longer than the paper is wide, so it wraps like it does on screen.
+  const footer = balancedWrap(ctx, r.footer, PAPER.width - PAPER.padding * 2).map(
+    (text): Item => ({ kind: 'center', text, font: footerFont, muted: true, height: 20 }),
+  );
   const row = (value: ReceiptRow, bold = false, size = 15): Item => ({ kind: 'row', row: value, font: mono(bold ? 700 : 400, size), height: ROW + (size - 15) * 2 });
   return [
     { kind: 'center', text: r.title, font: mono(800, 19), muted: false, height: 30 },
@@ -196,7 +205,7 @@ function receiptItems(r: ShareCard['receipt']): Item[] {
     ...(r.paid === null ? [] : [rule(), ...r.payments.map((l) => row(l)), row(r.paid, true)]),
     ...(r.result === null ? [] : [rule(true), row(r.result, true, 17)]),
     { kind: 'barcode', height: 64 },
-    { kind: 'center', text: r.footer, font: mono(400, 13), muted: true, height: 22 },
+    ...footer,
   ];
 }
 
@@ -230,10 +239,17 @@ function drawRule(ctx: CanvasRenderingContext2D, p: Palette, y: number, double: 
   ctx.restore();
 }
 
+const STAMP_FONT = `800 condensed 22px ${SANS}`;
+
+function stampWidth(ctx: CanvasRenderingContext2D, text: string): number {
+  ctx.font = STAMP_FONT;
+  return ctx.measureText(text).width + 24;
+}
+
 function drawStamp(ctx: CanvasRenderingContext2D, p: Palette, text: string, x: number, y: number): void {
+  const width = stampWidth(ctx, text);
   ctx.save();
-  ctx.font = `800 condensed 22px ${SANS}`;
-  const width = ctx.measureText(text).width + 24;
+  ctx.font = STAMP_FONT;
   ctx.translate(x - width / 2, y);
   ctx.rotate((-10 * Math.PI) / 180);
   ctx.globalCompositeOperation = 'multiply';
@@ -250,9 +266,9 @@ function drawStamp(ctx: CanvasRenderingContext2D, p: Palette, text: string, x: n
   ctx.restore();
 }
 
-function drawBarcode(ctx: CanvasRenderingContext2D, p: Palette, seed: number, y: number): void {
+function drawBarcode(ctx: CanvasRenderingContext2D, p: Palette, seed: number, y: number, width: number): void {
   const { bars, total } = barcodeBars(seed);
-  const scale = 150 / total;
+  const scale = width / total;
   ctx.fillStyle = p.paperInk;
   for (const bar of bars) ctx.fillRect(PAPER.padding + bar.x * scale, y, bar.width * scale, 34);
 }
@@ -261,7 +277,9 @@ function drawItem(ctx: CanvasRenderingContext2D, p: Palette, item: Item, y: numb
   const { width, padding } = PAPER;
   if (item.kind === 'rule') return drawRule(ctx, p, y + item.height / 2, item.double);
   if (item.kind === 'barcode') {
-    drawBarcode(ctx, p, r.seed, y + 16);
+    // A long stamp ("CHECK YOUR PLAN") is tilted, so the barcode gives way to keep them apart.
+    const room = r.stamp === null ? BARCODE_WIDTH : width - padding * 2 - stampWidth(ctx, r.stamp) - 36;
+    drawBarcode(ctx, p, r.seed, y + 16, Math.min(BARCODE_WIDTH, room));
     if (r.stamp !== null) drawStamp(ctx, p, r.stamp, width - padding - 6, y + 34);
     return;
   }
@@ -283,12 +301,16 @@ function drawItem(ctx: CanvasRenderingContext2D, p: Palette, item: Item, y: numb
 }
 
 function drawReceipt(ctx: CanvasRenderingContext2D, r: ShareCard['receipt'], p: Palette): void {
-  const items = receiptItems(r);
+  const items = receiptItems(ctx, r);
   const height = PAPER.padding * 2 + items.reduce((s, item) => s + item.height, 0);
+  // Centred on the card, and shrunk if a long bill would run off the bottom.
+  const full = height + PAPER.tooth;
+  const scale = Math.min(1, (CARD_HEIGHT - MARGIN * 2) / full);
   ctx.save();
-  ctx.translate(PAPER.x + PAPER.width / 2, PAPER.y + height / 2);
+  ctx.translate(PAPER.x + PAPER.width / 2, CARD_HEIGHT / 2 - 6);
   ctx.rotate((PAPER.tilt * Math.PI) / 180);
-  ctx.translate(-PAPER.width / 2, -height / 2);
+  ctx.scale(scale, scale);
+  ctx.translate(-PAPER.width / 2, -full / 2);
   ctx.save();
   ctx.shadowColor = 'rgb(0 0 0 / 0.65)';
   ctx.shadowBlur = 48;

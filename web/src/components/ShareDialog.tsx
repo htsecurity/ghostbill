@@ -40,25 +40,31 @@ function buildCard({ bill, bounds, perSource, plans, pricedAt }: ShareDialogProp
 const PRIMARY = 'inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-bg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40';
 const SECONDARY = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40';
 
-/** "Share the bill": draws the receipt as a 1280×640 image to download or copy. */
+/** "Share the bill": draws the receipt as a 2:1 PNG (1280×640 drawn at 2×, so 2560×1280 pixels) to download or copy. */
 export function ShareDialog(props: ShareDialogProps) {
   const { t, locale } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
   const [status, setStatus] = useState<Status>('idle');
+  /** Bumped on every open and close, so a render that finishes after the dialog closed (or reopened) is dropped. */
+  const renderId = useRef(0);
 
   const open = async (): Promise<void> => {
+    const id = ++renderId.current;
     setStatus('idle');
+    setImage(null);
     dialog.current?.showModal();
     try {
       const blob = await renderShareCard(buildCard(props, t, locale));
+      if (id !== renderId.current) return;
       setImage({ blob, url: URL.createObjectURL(blob) });
     } catch {
-      setStatus('renderFailed');
+      if (id === renderId.current) setStatus('renderFailed');
     }
   };
 
   const onClose = (): void => {
+    renderId.current++;
     if (image !== null) URL.revokeObjectURL(image.url);
     setImage(null);
   };
