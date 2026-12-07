@@ -12,6 +12,8 @@ The 77-second promo (unmute it for the music):
 
 https://github.com/user-attachments/assets/54d0a5d6-b6d8-42b2-b279-6b8aa6248dc7
 
+Also on YouTube: [watch the promo](https://www.youtube.com/watch?v=aDFvKjmByiI) · [htsecurity channel](https://www.youtube.com/@htsecuritygithub)
+
 <sub>Screenshots and the video use `--demo` synthetic data.</sub>
 
 ## Quick start

@@ -12,6 +12,8 @@ El vídeo promocional de 77 segundos, en inglés (activa el sonido para oír la 
 
 https://github.com/user-attachments/assets/54d0a5d6-b6d8-42b2-b279-6b8aa6248dc7
 
+También en YouTube: [ver el vídeo](https://www.youtube.com/watch?v=aDFvKjmByiI) · [canal htsecurity](https://www.youtube.com/@htsecuritygithub)
+
 <sub>Las capturas y el vídeo usan datos sintéticos de `--demo`.</sub>
 
 ## Empezar
