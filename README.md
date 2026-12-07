@@ -8,7 +8,11 @@ ghostbill reads the logs your AI coding tools already keep on your machine, coun
 
 ![The ghostbill dashboard counting up to $2,407 at API prices while a receipt prints line by line and gets stamped COVERED: you paid $220](docs/media/hero-en.gif)
 
-<sub>Screenshots use `--demo` synthetic data.</sub>
+The 77-second promo (unmute it for the music):
+
+https://github.com/user-attachments/assets/54d0a5d6-b6d8-42b2-b279-6b8aa6248dc7
+
+<sub>Screenshots and the video use `--demo` synthetic data.</sub>
 
 ## Quick start
 

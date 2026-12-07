@@ -8,7 +8,11 @@ ghostbill lee los registros que tus herramientas de IA para programar ya guardan
 
 ![El panel de ghostbill cuenta hasta 2407 $ a precio de API mientras un ticket se imprime línea a línea y recibe el sello CUBIERTO: pagaste 220 $](docs/media/hero-es.gif)
 
-<sub>Las capturas usan datos sintéticos de `--demo`.</sub>
+El vídeo promocional de 77 segundos, en inglés (activa el sonido para oír la música):
+
+https://github.com/user-attachments/assets/54d0a5d6-b6d8-42b2-b279-6b8aa6248dc7
+
+<sub>Las capturas y el vídeo usan datos sintéticos de `--demo`.</sub>
 
 ## Empezar
 
