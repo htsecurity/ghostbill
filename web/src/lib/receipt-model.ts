@@ -2,7 +2,7 @@ import type { SourceId } from '../../../src/core/report-types.ts';
 import { SOURCE_NAME } from './colors.ts';
 import type { Bill, PlanCost, Ranked } from './derive.ts';
 import { compact, integer, money } from './format.ts';
-import type { Translate } from './i18n.tsx';
+import type { Translate } from './messages.ts';
 
 export interface ReceiptRow {
   label: string;
