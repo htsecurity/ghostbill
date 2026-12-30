@@ -123,6 +123,8 @@ node scripts/update-prices.mjs   # refresh the bundled price snapshot
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a tool.
 
+Made by [htsecurity](https://github.com/htsecurity). You'll find my other apps at [htsecurity.github.io](https://htsecurity.github.io/en/).
+
 ## License
 
 [MIT](LICENSE). Prices from LiteLLM (MIT). Fonts: Bricolage Grotesque and Martian Mono (SIL Open Font License 1.1).

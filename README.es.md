@@ -114,6 +114,8 @@ node scripts/update-prices.mjs   # actualizar la copia de precios incluida
 
 En [CONTRIBUTING.md](CONTRIBUTING.md) se explica cómo añadir una herramienta.
 
+Hecho por [htsecurity](https://github.com/htsecurity). Mis otras aplicaciones están en [htsecurity.github.io](https://htsecurity.github.io/).
+
 ## Licencia
 
 [MIT](LICENSE). Precios de LiteLLM (MIT). Tipografías: Bricolage Grotesque y Martian Mono (SIL Open Font License 1.1).
